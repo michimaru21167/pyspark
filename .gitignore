@@ -1,0 +1,95 @@
+########################################
+# OS / Editor
+########################################
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+########################################
+# Logs
+########################################
+*.log
+logs/
+**/logs/
+
+########################################
+# Hadoop / Hive / Spark runtime data
+########################################
+jobs/metastore_db/
+jobs/derby.log
+**/metastore_db/
+**/tmp/
+**/share/
+
+########################################
+# Hive / Derby / embedded DB files
+########################################
+*.lck
+*.dat
+*.tdf
+*.db
+*.properties
+
+########################################
+# Jupyter checkpoints
+########################################
+.ipynb_checkpoints/
+
+########################################
+# Python cache
+########################################
+__pycache__/
+*.pyc
+
+########################################
+# Node.js
+########################################
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+########################################
+# Superset sessions / runtime
+########################################
+phpmyadmin/sessions/
+superset/*.db
+superset/*.sqlite
+
+########################################
+# Hadoop / Spark / Kafka binaries (重要)
+########################################
+hadoop/resources/*.tar.gz
+spark/resources/*.tgz
+spark/resources/*.jar
+kafka/resources/*.tgz
+zookeeper/resources/*.tar.gz
+hadoop/share/
+
+########################################
+# MySQL data（完全除外推奨）
+########################################
+mysql/data/
+
+########################################
+# workspace（必要に応じて調整）
+########################################
+workspace/.ipynb_checkpoints/
+# workspace/**/*.parquet
+# workspace/**/*.orc
+# workspace/**/*.csv.tmp
+
+########################################
+# Docker runtime / volumes
+########################################
+*.pid
+*.sock
+
+########################################
+# Secrets / env
+########################################
+.env
+*.env

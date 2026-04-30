@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<configuration>
+
+  <!-- NameNodeメタデータ保存 -->
+  <property>
+    <name>dfs.namenode.name.dir</name>
+    <value>file:///hadoop/dfs/name</value>
+  </property>
+
+  <!-- DataNodeデータ保存 -->
+  <property>
+    <name>dfs.datanode.data.dir</name>
+    <value>file:///hadoop/dfs/data</value>
+  </property>
+
+  <!-- レプリケーション（単一ノード環境なので1必須） -->
+  <property>
+    <name>dfs.replication</name>
+    <value>1</value>
+  </property>
+
+  <!-- permission無効化（Docker検証では必須級） -->
+  <property>
+    <name>dfs.permissions</name>
+    <value>false</value>
+  </property>
+
+  <!-- Web UI系（デバッグ用） -->
+  <property>
+    <name>dfs.webhdfs.enabled</name>
+    <value>true</value>
+  </property>
+
+  <!-- HDFSスループット系パラメータ -->
+  <property>
+    <name>dfs.blocksize</name>
+    <value>134217728</value>
+  </property>
+
+  <!-- データノード安定性（Dockerでは重要）-->
+  <property>
+    <name>dfs.client.use.datanode.hostname</name>
+    <value>true</value>
+  </property>
+
+  <!-- セーフモード設定 -->
+  <property>
+    <name>dfs.namenode.safemode.threshold-pct</name>
+    <value>0.0</value>
+  </property>
+
+</configuration>
