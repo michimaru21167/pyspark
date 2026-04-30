@@ -31,7 +31,7 @@ RUN mkdir -p /etc/hadoop/conf
 # =========================
 ENV PYSPARK_PYTHON=python3
 ENV PYSPARK_DRIVER_PYTHON=jupyter
-ENV SPARK_CONF_DIR=/opt/spark/conf
+ENV SPARK_CONF_DIR=/etc/spark/conf
 
 # =========================
 # Hive

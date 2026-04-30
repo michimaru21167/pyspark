@@ -17,7 +17,14 @@ echo "[hive-init] mysql ready"
 # -------------------------
 echo "[hive-init] waiting HDFS datanodes..."
 
-until hdfs dfsadmin -report 2>/dev/null | grep "Live datanodes" | grep -q "3"; do
+for i in $(seq 1 60); do
+  COUNT=$(hdfs dfsadmin -report 2>/dev/null | grep "Live datanodes" | awk '{print $3}' | tr -d '():')
+  echo "datanodes: $COUNT"
+
+  if [ -n "$COUNT" ] && [ "$COUNT" -ge 3 ]; then
+    break
+  fi
+
   sleep 3
 done
 

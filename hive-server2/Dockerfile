@@ -15,12 +15,14 @@ ENV PATH=$JAVA_HOME/bin:$PATH
 # Hive
 # =========================
 ENV HIVE_HOME=/opt/hive
-ENV HIVE_CONF_DIR=$HIVE_HOME/conf
+ENV HIVE_CONF_DIR=/etc/hive/conf
 ENV PATH=$PATH:$HIVE_HOME/bin
 
 COPY hadoop/resources/apache-hive-2.3.9-bin.tar.gz /tmp/
 RUN tar -xzf /tmp/apache-hive-2.3.9-bin.tar.gz -C /opt/ \
     && mv /opt/apache-hive-2.3.9-bin $HIVE_HOME
+
+RUN mkdir -p $HIVE_CONF_DIR
 
 # =========================
 # Spark
@@ -54,11 +56,6 @@ RUN tar -xzf /tmp/hadoop-2.7.7.tar.gz -C /opt/ \
 COPY hadoop/resources/mysql-connector-java-5.1.49.tar.gz /tmp/
 RUN tar -xzf /tmp/mysql-connector-java-5.1.49.tar.gz -C /tmp/ \
  && find /tmp -name "*.jar" -exec cp {} $HIVE_HOME/lib/ \;
-
-# =========================
-# config
-# =========================
-COPY hive-server2/conf/hive-site.xml $HIVE_HOME/conf/
 
 # =========================
 # 安定化（重要）

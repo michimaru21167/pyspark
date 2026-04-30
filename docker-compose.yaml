@@ -5,11 +5,11 @@ x-spark-worker-env: &spark-worker-env
   SPARK_MODE: worker
   SPARK_MASTER_URL: spark://spark-master:7077
   HADOOP_HOME: /opt/hadoop
-  HADOOP_CONF_DIR: /opt/hadoop/conf
+  HADOOP_CONF_DIR: /etc/hadoop/conf
   CORE_CONF_fs_defaultFS: hdfs://namenode:8020
   SPARK_HIVE: true
   HIVE_METASTORE_URIS: thrift://hive-metastore:9083
-  SPARK_CONF_DIR: /opt/spark/conf
+  SPARK_CONF_DIR: /etc/spark/conf
   SPARK_DIST_CLASSPATH: /opt/hadoop/share/hadoop/common/*:/opt/hadoop/share/hadoop/common/lib/*:/opt/hadoop/share/hadoop/hdfs/*:/opt/hadoop/share/hadoop/hdfs/lib/*
 
 x-spark-worker-common: &spark-worker-common
@@ -28,10 +28,10 @@ x-spark-worker-common: &spark-worker-common
     test: ["CMD-SHELL", "nc -z localhost 8081"]
   volumes:
     - ./workspace:/workspace
-    - ./hadoop/conf:/opt/hadoop/conf
+    - ./hadoop/conf:/etc/hadoop/conf
     - ./hadoop/share:/opt/hadoop/share
-    - ./spark/conf/hive-site.xml:/opt/spark/conf/hive-site.xml
-    - ./spark/conf/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf
+    - ./spark/conf/hive-site.xml:/etc/spark/conf/hive-site.xml
+    - ./spark/conf/spark-defaults.conf:/etc/spark/conf/spark-defaults.conf
   command: >
     bash -c "
     /opt/spark/sbin/start-worker.sh spark://spark-master:7077 &&
@@ -99,7 +99,7 @@ services:
       retries: 10
     volumes:
       - namenode:/hadoop/dfs/name
-      - ./hadoop/conf:/opt/hadoop/conf
+      - ./hadoop/conf:/etc/hadoop/conf
     networks:
       - pyspark_net
 
@@ -109,7 +109,7 @@ services:
       - CORE_CONF_fs_defaultFS=hdfs://namenode:8020
       - SERVICE_PRECONDITION=namenode:8020
     volumes:
-      - ./hadoop/conf:/opt/hadoop/conf
+      - ./hadoop/conf:/etc/hadoop/conf
     depends_on:
       namenode:
         condition: service_healthy
@@ -138,7 +138,8 @@ services:
       context: .
       dockerfile: ./hive-init/Dockerfile
     volumes:
-      - ./hadoop/conf:/opt/hadoop/conf
+      - ./hive-common/conf:/etc/hive/conf
+      - ./hadoop/conf:/etc/hadoop/conf
     depends_on:
       mysql:
         condition: service_started
@@ -172,14 +173,14 @@ services:
         condition: service_started
     volumes:
       - ./workspace:/workspace
-      - ./hadoop/conf:/opt/hadoop/conf
-      - ./hive-common/conf:/opt/hive/conf
+      - ./hadoop/conf:/etc/hadoop/conf
+      - ./hive-common/conf:/etc/hive/conf:ro
       - ./hive-metastore/logs:/opt/hive/logs
     ports:
       - "19083:9083"
     environment:
       - HADOOP_HOME=/opt/hadoop
-      - HADOOP_CONF_DIR=/opt/hadoop/conf
+      - HADOOP_CONF_DIR=/etc/hadoop/conf
     command: >
       bash -c "
       exec hive --service metastore
@@ -206,9 +207,8 @@ services:
       - "10000:10000"
     volumes:
       - ./workspace:/workspace
-      - ./hadoop/conf:/opt/hadoop/conf
-      - ./hive-common/conf:/opt/hive/conf
-      - ./hive-server2/conf/hive-site.xml:/opt/hive/conf/hive-site.xml
+      - ./hadoop/conf:/etc/hadoop/conf
+      - ./hive-common/conf:/etc/hive/conf:ro
       - ./hive-server2/logs:/opt/hive/logs
     networks:
       - pyspark_net
@@ -226,11 +226,11 @@ services:
       - SPARK_SSL_ENABLED=no
       - SPARK_MASTER_HOST=spark-master
       - HADOOP_HOME=/opt/hadoop
-      - HADOOP_CONF_DIR=/opt/hadoop/conf
+      - HADOOP_CONF_DIR=/etc/hadoop/conf
       - CORE_CONF_fs_defaultFS=hdfs://namenode:8020
       - SPARK_HIVE=true
       - HIVE_METASTORE_URIS=thrift://hive-metastore:9083
-      - SPARK_CONF_DIR=/opt/spark/conf
+      - SPARK_CONF_DIR=/etc/spark/conf
       - SPARK_DIST_CLASSPATH=/opt/hadoop/share/hadoop/common/*:/opt/hadoop/share/hadoop/common/lib/*:/opt/hadoop/share/hadoop/hdfs/*:/opt/hadoop/share/hadoop/hdfs/lib/*
     ports:
       - "18080:8080"   # Spark UI
@@ -243,10 +243,10 @@ services:
       start_period: 90s
     volumes:
       - ./workspace:/workspace
-      - ./hadoop/conf:/opt/hadoop/conf
+      - ./hadoop/conf:/etc/hadoop/conf
       - ./hadoop/share:/opt/hadoop/share
-      - ./spark/conf/hive-site.xml:/opt/spark/conf/hive-site.xml
-      - ./spark/conf/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf
+      - ./spark/conf/hive-site.xml:/etc/spark/conf/hive-site.xml
+      - ./spark/conf/spark-defaults.conf:/etc/spark/conf/spark-defaults.conf
     command: >
       bash -c "
       /opt/spark/sbin/start-master.sh &&
@@ -319,18 +319,18 @@ services:
     container_name: pyspark-client
     volumes:
       - ./workspace:/workspace
-      - ./hadoop/conf:/opt/hadoop/conf
+      - ./hadoop/conf:/etc/hadoop/conf
     working_dir: /workspace
     environment:
       - SPARK_MASTER_URL=spark://spark-master:7077
       - PYSPARK_SUBMIT_ARGS=--master spark://spark-master:7077 pyspark-shell
       - HADOOP_HOME=/opt/hadoop
-      - HADOOP_CONF_DIR=/opt/hadoop/conf
+      - HADOOP_CONF_DIR=/etc/hadoop/conf
       - CORE_CONF_fs_defaultFS=hdfs://namenode:8020
       - HIVE_METASTORE_URIS=thrift://hive-metastore:9083
       - PYSPARK_PYTHON=python3
       - SPARK_HOME=/opt/spark
-      - SPARK_CONF_DIR=/opt/spark/conf
+      - SPARK_CONF_DIR=/etc/spark/conf
     tty: true
     depends_on:
       - spark-master
@@ -347,15 +347,15 @@ services:
     environment:
       - SPARK_MASTER_URL=spark://spark-master:7077
       - HADOOP_HOME=/opt/hadoop
-      - HADOOP_CONF_DIR=/opt/hadoop/conf
+      - HADOOP_CONF_DIR=/etc/hadoop/conf
       - PYSPARK_PYTHON=python3
       - JUPYTER_ENABLE_LAB=yes
-      - SPARK_CONF_DIR=/opt/spark/conf
+      - SPARK_CONF_DIR=/etc/spark/conf
     volumes:
       - ./workspace:/workspace
-      - ./hadoop/conf:/opt/hadoop/conf
-      - ./spark/conf/hive-site.xml:/opt/spark/conf/hive-site.xml
-      - ./spark/conf/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf
+      - ./hadoop/conf:/etc/hadoop/conf
+      - ./spark/conf/hive-site.xml:/etc/spark/conf/hive-site.xml
+      - ./spark/conf/spark-defaults.conf:/etc/spark/conf/spark-defaults.conf
     working_dir: /workspace
     command: >
       start-notebook.sh
@@ -379,7 +379,6 @@ services:
     ports:
       - "18088:8088"
     environment:
-      SUPERSET_SECRET_KEY: change_me_please
       SUPERSET_DATABASE_URI: mysql+pymysql://hive:hive@mysql:3306/superset
       REDIS_URL: redis://redis:6379/0
     volumes:

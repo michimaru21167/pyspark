@@ -47,3 +47,5 @@ SQLALCHEMY_ENGINE_OPTIONS = {
     "pool_pre_ping": True,
     "pool_recycle": 3600,
 }
+
+SECRET_KEY = "ks9ocHUl64UwcwO+tP47pc211b5RoFmlve7z7DviARKa1904ohfN+p1y"
