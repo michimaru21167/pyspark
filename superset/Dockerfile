@@ -9,8 +9,13 @@ RUN apt-get update && apt-get install -y \
  && locale-gen ja_JP.UTF-8 \
  && rm -rf /var/lib/apt/lists/*
 
-ENV LANG=ja_JP.UTF-8
-ENV LC_ALL=ja_JP.UTF-8
+# =========================
+# LANGUAGE
+# =========================
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
+ENV JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8"
+ENV PYTHONIOENCODING=utf-8
 
 RUN pip install --upgrade pip
 

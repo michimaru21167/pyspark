@@ -5,6 +5,14 @@ RUN apt-get update && apt-get install -y \
     mysql-client
 
 # =========================
+# LANGUAGE
+# =========================
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
+ENV JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8"
+ENV PYTHONIOENCODING=utf-8
+
+# =========================
 # Java
 # =========================
 ENV JAVA_HOME=/opt/java/openjdk
@@ -41,18 +49,6 @@ RUN tar -xzf /tmp/hadoop-2.7.7.tar.gz -C /opt/ \
 COPY hadoop/resources/mysql-connector-java-5.1.49.tar.gz /tmp/
 RUN tar -xzf /tmp/mysql-connector-java-5.1.49.tar.gz -C /tmp/ \
  && find /tmp -name "*.jar" -exec cp {} $HIVE_HOME/lib/ \;
-
-# =========================
-# init script
-# =========================
-# COPY hive-init/init/hive-init.sh /opt/hive-init.sh
-# RUN chmod +x /opt/hive-init.sh
-
-# =========================
-# 安定化（重要）
-# =========================
-# RUN mkdir -p $HIVE_HOME/logs \
-#  && mkdir -p /tmp/hive
 
 # =========================
 # 実行

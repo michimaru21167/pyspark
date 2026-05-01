@@ -9,6 +9,14 @@ RUN apt-get update && apt-get install -y \
     dnsutils \
     && rm -rf /var/lib/apt/lists/*
 
+# =========================
+# LANGUAGE
+# =========================
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
+ENV JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8"
+ENV PYTHONIOENCODING=utf-8
+
 COPY package*.json ./
 
 # ★ここが重要

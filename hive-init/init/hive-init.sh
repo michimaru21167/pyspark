@@ -42,12 +42,16 @@ echo "[hive-init] HDFS ready"
 # -------------------------
 echo "[hive-init] creating HDFS dirs..."
 
-hdfs dfs -mkdir -p /tmp
-hdfs dfs -mkdir -p /tmp/hive
-hdfs dfs -mkdir -p /user/hive/warehouse
+hdfs dfs -mkdir -p /tmp || true
+hdfs dfs -mkdir -p /tmp/hive || true
+hdfs dfs -mkdir -p /user/hive/warehouse || true
 
-hdfs dfs -chmod -R 1777 /tmp
-hdfs dfs -chmod -R 777 /user/hive
+hdfs dfs -mkdir -p /spark-events || true
+
+hdfs dfs -chmod -R 1777 /tmp || true
+hdfs dfs -chmod -R 777 /user/hive || true
+
+hdfs dfs -chmod 777 /spark-events || true
 
 echo "[hive-init] HDFS init done"
 

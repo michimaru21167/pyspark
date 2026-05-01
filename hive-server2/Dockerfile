@@ -6,6 +6,14 @@ RUN apt-get update && apt-get install -y \
     netcat-openbsd
 
 # =========================
+# LANGUAGE
+# =========================
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
+ENV JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8"
+ENV PYTHONIOENCODING=utf-8
+
+# =========================
 # Java
 # =========================
 ENV JAVA_HOME=/opt/java/openjdk
