@@ -1,0 +1,17 @@
+-r base.txt
+
+pandas
+numpy
+pyarrow
+
+matplotlib
+seaborn
+plotly==5.13.0
+
+duckdb
+pandasql
+
+jupyterlab
+notebook
+ipykernel
+jupyterlab-git

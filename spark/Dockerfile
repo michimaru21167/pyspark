@@ -1,11 +1,18 @@
 FROM python:3.9.18-slim as python
 FROM eclipse-temurin:8-jdk
 
+# =========================
+# Pythonコピー
+# =========================
 COPY --from=python /usr/local /usr/local
 ENV PATH=/usr/local/bin:$PATH
 
+# =========================
+# OSパッケージ
+# =========================
 RUN apt-get update && apt-get install -y \
     curl procps netcat-openbsd tar bash \
+    gcc g++ libsasl2-dev python3-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # =========================
@@ -53,5 +60,17 @@ COPY spark/resources/spark-token-provider-kafka-0-10_2.12-3.2.4.jar $SPARK_HOME/
 
 ENV SPARK_DIST_CLASSPATH=/opt/hadoop/share/hadoop/common/*:/opt/hadoop/share/hadoop/hdfs/*
 
-RUN pip install pyspark==3.2.4
+# =========================
+# Python requirements
+# =========================
+RUN pip install --upgrade pip
+
+ARG REQUIREMENTS=none
+
+COPY requirements/ /requirements/
+
+RUN if [ "$REQUIREMENTS" != "none" ]; then \
+      pip install --no-cache-dir -r /requirements/${REQUIREMENTS}; \
+    fi
+
 WORKDIR /opt/jobs

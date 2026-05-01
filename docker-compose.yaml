@@ -20,6 +20,8 @@ x-spark-worker-common: &spark-worker-common
   build:
     context: .
     dockerfile: ./spark/Dockerfile
+    args:
+      REQUIREMENTS: none
   environment: *spark-worker-env
   depends_on:
     spark-master:
@@ -116,6 +118,12 @@ services:
     volumes:
       - namenode:/hadoop/dfs/name
       - ./hadoop/conf:/etc/hadoop/conf
+    # command: >
+    #   bash -c "
+    #   /entrypoint.sh &&
+    #   sleep 20 &&
+    #   hdfs dfsadmin -safemode leave
+    #   "
     networks:
       - pyspark_net
 
@@ -248,6 +256,8 @@ services:
     build:
       context: .
       dockerfile: ./spark/Dockerfile
+      args:
+        REQUIREMENTS: none
     environment:
       - SPARK_MODE=master
       - SPARK_RPC_AUTHENTICATION_ENABLED=no
@@ -350,11 +360,13 @@ services:
     networks:
       - pyspark_net
 
-  pyspark-client:
+  spark-client:
     build:
       context: .
-      dockerfile: ./pyspark-client/Dockerfile
-    container_name: pyspark-client
+      dockerfile: ./spark/Dockerfile
+      args:
+        REQUIREMENTS: spark-client.txt
+    container_name: spark-client
     volumes:
       - ./workspace:/workspace
       - ./hadoop/conf:/etc/hadoop/conf
@@ -368,7 +380,6 @@ services:
       - HADOOP_HOME=/opt/hadoop
       - HADOOP_CONF_DIR=/etc/hadoop/conf
       - CORE_CONF_fs_defaultFS=hdfs://namenode:8020
-      - HIVE_METASTORE_URIS=thrift://hive-metastore:9083
       - PYSPARK_PYTHON=python3
       - SPARK_HOME=/opt/spark
       - SPARK_CONF_DIR=/etc/spark/conf
@@ -405,8 +416,6 @@ services:
       - ./hadoop/conf:/etc/hadoop/conf
       - ./spark/conf:/etc/spark/conf
       - ./hive-common/conf:/etc/hive/conf
-      # - ./spark/conf/hive-site.xml:/etc/spark/conf/hive-site.xml
-      # - ./spark/conf/spark-defaults.conf:/etc/spark/conf/spark-defaults.conf
     working_dir: /workspace
     command: >
       start-notebook.sh
@@ -496,6 +505,8 @@ services:
     build:
       context: .
       dockerfile: ./spark/Dockerfile
+      args:
+        REQUIREMENTS: none
     depends_on:
       - namenode
     environment:
@@ -505,7 +516,7 @@ services:
       - JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8"
       - PYTHONIOENCODING=utf-8
     volumes:
-      - ./spark-history/conf:/etc/spark/conf
+      - ./spark/conf:/etc/spark/conf
       - ./hadoop/conf:/etc/hadoop/conf
     ports:
       - "18080:18080"
@@ -514,6 +525,48 @@ services:
       /opt/spark/sbin/start-history-server.sh &&
       tail -f /dev/null
       "
+    networks:
+      - pyspark_net
+
+  spark-submit-runner:
+    build:
+      context: .
+      dockerfile: ./spark/Dockerfile
+      args:
+        REQUIREMENTS: spark-submit.txt
+    container_name: spark-submit-runner
+    profiles: ["batch"]
+    volumes:
+      - ./workspace:/workspace
+      - ./hadoop/conf:/etc/hadoop/conf
+      - ./hive-common/conf:/etc/hive/conf:ro
+      - ./spark/conf:/etc/spark/conf
+    environment:
+      - SPARK_MASTER_URL=spark://spark-master:7077
+      - HADOOP_HOME=/opt/hadoop
+      - HADOOP_CONF_DIR=/etc/hadoop/conf
+      - CORE_CONF_fs_defaultFS=hdfs://namenode:8020
+      - HIVE_METASTORE_URIS=thrift://hive-metastore:9083
+      - PYSPARK_PYTHON=python3
+      - SPARK_HOME=/opt/spark
+      - SPARK_CONF_DIR=/etc/spark/conf
+      - LANG=C.UTF-8
+      - LC_ALL=C.UTF-8
+      - JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8"
+      - PYTHONIOENCODING=utf-8
+      - PYTHONPATH=/workspace
+    working_dir: /workspace/
+    depends_on:
+      spark-master:
+        condition: service_healthy
+      hive-metastore:
+        condition: service_healthy
+      namenode:
+        condition: service_healthy
+    entrypoint: ["/workspace/batch/spark_submit.sh"]
+    networks:
+      - pyspark_net
+
 volumes:
   namenode:
     name: hadoop_namenode_data

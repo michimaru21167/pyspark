@@ -61,12 +61,6 @@ COPY hive-init/init/hive-init.sh /opt/hive-init.sh
 RUN chmod +x /opt/hive-init.sh
 
 # =========================
-# 安定化（重要）
-# =========================
-# RUN mkdir -p $HIVE_HOME/logs \
-#  && mkdir -p /tmp/hive
-
-# =========================
 # 実行
 # =========================
 CMD ["/opt/hive-init.sh"]
