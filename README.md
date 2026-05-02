@@ -1,156 +1,121 @@
-# 📊 PySpark Data Platform（Docker Compose構成）
+## 全体方針（重要）
 
-本プロジェクトは、**古いHadoop / Spark /
-Hiveスタックをベースにしたローカルデータ基盤環境**です。\
-データエンジニアリング学習・検証用途として、以下のコンポーネントを統合しています。
+この環境はDocker Composeの profilesで3層構造になっています：
+- 基盤（常時）
+- 開発系（dev）
+- バッチ・分析系（batch / bi / stream）
 
-------------------------------------------------------------------------
+## 基本起動
 
-# 🧱 システム構成概要
+HDFS + Hive + Sparkクラスタのコア全部
 
-## ✔ 利用技術スタック
-
--   Hadoop HDFS（2.7系ベース）
--   Hive（Metastore + HiveServer2）
--   MySQL（Hive Metastore / Superset DB）
--   Apache Spark Standalone（3.2系想定）
--   Kafka + Zookeeper
--   JupyterLab（PySpark開発）
--   Superset（BIツール）
--   Node.js（Kafka Producer / API）
--   PySpark Client
-
-------------------------------------------------------------------------
-
-# 🧩 システム構成図
-
-                            ┌──────────────────────┐
-                            │      Jupyter         │
-                            └─────────┬────────────┘
-                                      │ Spark Submit
-                                      ▼
-                            ┌──────────────────────┐
-                            │    Spark Master      │
-                            └──────┬───────┬───────┘
-                                   │       │
-                   ┌───────────────┘       └───────────────┐
-                   ▼                                       ▼
-         ┌──────────────────┐                 ┌──────────────────┐
-         │ Spark Worker 1   │                 │ Spark Worker 2   │
-         └──────────────────┘                 └──────────────────┘
-
-                                      │
-                                      ▼
-                         ┌────────────────────────┐
-                         │   Hive Metastore       │
-                         └──────────┬─────────────┘
-                                    │
-                                    ▼
-                         ┌────────────────────────┐
-                         │        MySQL           │
-                         └────────────────────────┘
-
-                                      │
-                                      ▼
-                    ┌──────────────────────────────┐
-                    │          HDFS                │
-                    │ NameNode + DataNode 1/2     │
-                    └──────────────────────────────┘
-
-    Kafka:
-    Node.js → Kafka → Spark Streaming / Consumer
-
-    BI:
-    Superset → MySQL / Hive / Spark SQL
-
-------------------------------------------------------------------------
-
-# 🐳 Docker Compose 構成概要
-
-  カテゴリ         コンポーネント
-  ---------------- ----------------
-  ストレージ       HDFS
-  メタストア       Hive + MySQL
-  処理基盤         Spark
-  ストリーミング   Kafka
-  BI               Superset
-  開発             Jupyter
-  API              Node.js
-
-------------------------------------------------------------------------
-
-# 🧩 各コンポーネント
-
-## Hadoop
-
--   NameNode: http://localhost:19870
--   HDFS: hdfs://namenode:8020
-
-## Hive
-
--   Metastore: 19083
--   HiveServer2: 10000
-
-## MySQL
-
--   Port: 13306
-
-## Spark
-
--   UI: http://localhost:18080
--   Master: spark://spark-master:7077
-
-## Kafka
-
--   9092
-
-## Jupyter
-
--   http://localhost:28888
-
-## Superset
-
--   http://localhost:18088
-
-## Node.js
-
--   http://localhost:13000
-
-------------------------------------------------------------------------
-
-# 🚀 起動
-
-``` bash
-docker compose build
+#### 基盤系（通常起動）
+```
 docker compose up -d
 ```
+起動されるもの（profilesなし）
+- mysql
+- phpmyadmin
+- namenode
+- datanode1
+- hive-init
+- hive-metastore
+- hive-server2
+- spark-master
+- spark-worker1
+- zookeeper
+- kafka
+- redis
 
-------------------------------------------------------------------------
+#### 基盤系（フル起動）
+```
+docker compose --profile full up -d
+```
+起動されるもの（profilesなし）
+- mysql
+- phpmyadmin
+- namenode
+- datanode1
+- datanode2
+- hive-init
+- hive-metastore
+- hive-server2
+- spark-master
+- spark-worker1
+- spark-worker2
+- zookeeper
+- kafka
+- redis
 
-# 🧪 動作確認
-
-## Spark
-
-``` bash
-docker exec -it pyspark-client pyspark --master spark://spark-master:7077
+## 開発環境を含める（dev）
+```
+docker compose --profile dev up -d
 ```
 
-## HDFS
+#### 追加で起動：
+- spark-client
+- jupyter
 
-``` bash
-docker exec -it namenode hdfs dfs -ls /
+#### 用途：
+- PySpark手動実行
+- ノートブック開発
+- SQL検証
+
+## バッチ実行環境（batch）
+```
+docker compose --profile batch up -d
 ```
 
-## Hive
+#### 追加で起動：
+- spark-submit-runner
 
-``` bash
-docker exec -it hive-server2 beeline -u jdbc:hive2://localhost:10000
+#### 用途：
+- spark-submit実行
+- ETLバッチ
+
+## BI系（Superset）
+```
+docker compose --profile bi up -d
 ```
 
-------------------------------------------------------------------------
+#### 追加：
+- superset
 
-# ⚠️ 注意
+#### 用途：
+- Hive / Spark SQL可視化
 
--   Hadoop 2.7系（古い）
--   Spark 3.2系
--   開発用途のみ
+## ストリーミング系（stream）
+```
+docker compose --profile stream up -d
+```
+
+#### 追加：
+- node-app
+
+#### 用途：
+- Kafka連携アプリ
+- APIサーバ
+
+## よく使う起動パターン
+#### フル起動（全部）
+```
+docker compose --profile full --profile dev --profile batch --profile bi --profile stream up -d
+```
+
+#### 軽量開発（おすすめ）
+```
+docker compose up -d
+docker compose --profile dev up -d
+```
+
+実務ではこれが一番多い
+
+#### バッチのみ
+```
+docker compose --profile batch up spark-submit-runner
+```
+
+#### 停止
+```
+docker compose down
+```

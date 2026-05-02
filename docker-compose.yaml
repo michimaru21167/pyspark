@@ -153,6 +153,7 @@ services:
   datanode2:
     <<: *datanode-common
     container_name: datanode2
+    profiles: ["full"]
     volumes:
       - datanode2:/hadoop/dfs/data
 
@@ -196,10 +197,10 @@ services:
         condition: service_started
       namenode:
         condition: service_healthy
-      datanode1:
-        condition: service_started
-      datanode2:
-        condition: service_started
+      # datanode1:
+      #   condition: service_started
+      # datanode2:
+      #   condition: service_started
     volumes:
       - ./workspace:/workspace
       - ./hadoop/conf:/etc/hadoop/conf
@@ -232,10 +233,10 @@ services:
         condition: service_healthy
       namenode:
         condition: service_healthy
-      datanode1:
-        condition: service_started
-      datanode2:
-        condition: service_started
+      # datanode1:
+      #   condition: service_started
+      # datanode2:
+      #   condition: service_started
     ports:
       - "10000:10000"
     volumes:
@@ -312,6 +313,7 @@ services:
   spark-worker2:
     <<: *spark-worker-common
     container_name: spark-worker2
+    profiles: ["full"]
     environment:
       <<: *spark-worker-env
       SPARK_WORKER_MEMORY: 1G
@@ -367,6 +369,7 @@ services:
       args:
         REQUIREMENTS: spark-client.txt
     container_name: spark-client
+    profiles: ["tools"]
     volumes:
       - ./workspace:/workspace
       - ./hadoop/conf:/etc/hadoop/conf
@@ -395,6 +398,7 @@ services:
 
   jupyter:
     container_name: jupyter
+    profiles: ["analysis"]
     build:
       context: .
       dockerfile: ./jupyter/Dockerfile
@@ -433,6 +437,7 @@ services:
 
   superset:
     container_name: superset
+    profiles: ["bi"]
     build:
       context: .
       dockerfile: ./superset/Dockerfile
@@ -448,6 +453,7 @@ services:
     volumes:
       - superset_data:/app/superset_home
       - ./superset/init/superset_init.sh:/opt/superset_init.sh
+      - ./superset/init/init_superset.py:/app/init_superset.py
       - ./superset/conf/superset_config.py:/app/pythonpath/superset_config.py
     command: ["bash", "/opt/superset_init.sh"]
     depends_on:
@@ -471,6 +477,7 @@ services:
 
   node-app:
     container_name: node-app
+    profiles: ["stream"]
     build:
       context: ./node-app
       dockerfile: Dockerfile

@@ -25,10 +25,13 @@ superset fab create-admin \
 echo "[superset] init"
 superset init
 
-echo "[superset] create hive connection"
-superset databases create \
-  --database-name hive \
-  --sqlalchemy-uri hive://hive-server2:10000/default || true
+echo "[superset] create hive connection (python way)"
+python /app/init_superset.py
+
+# echo "[superset] create hive connection"
+# superset databases create \
+#   --database-name hive \
+#   --sqlalchemy-uri hive://hive-server2:10000/default || true
 
 echo "[superset] start"
 exec gunicorn \
