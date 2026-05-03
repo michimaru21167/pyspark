@@ -55,17 +55,17 @@ services:
       args:
         - DB_LANG=ja_JP
     ports:
-      - 13306:3306
+      - "127.0.0.1:13306:3306"
     environment:
-      - MYSQL_ROOT_PASSWORD=p@ssw0rd
-      - MYSQL_DATABASE=metastore
-      - MYSQL_USER=hive
-      - MYSQL_PASSWORD=hive
-      - TZ=Asia/Tokyo
-      - LANG=C.UTF-8
-      - LC_ALL=C.UTF-8
-      - JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8"
-      - PYTHONIOENCODING=utf-8
+      MYSQL_ROOT_PASSWORD: p@ssw0rd
+      MYSQL_DATABASE: metastore
+      MYSQL_USER: hive
+      MYSQL_PASSWORD: hive
+      TZ: Asia/Tokyo
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JAVA_TOOL_OPTIONS: "-Dfile.encoding=UTF-8"
+      PYTHONIOENCODING: utf-8
     volumes:
       - ./mysql/data:/var/lib/mysql
       - ./mysql/init/init.sql:/docker-entrypoint-initdb.d/init.sql
@@ -77,16 +77,16 @@ services:
     container_name: phpmyadmin
     image: phpmyadmin:5.2
     ports:
-      - 10080:80
+      - "127.0.0.1:18080:80"
     environment:
-      - PMA_HOST=mysql
-      - PMA_PORT=3306
-      - PMA_USER=root
-      - PMA_PASSWORD=p@ssw0rd
-      - LANG=C.UTF-8
-      - LC_ALL=C.UTF-8
-      - JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8"
-      - PYTHONIOENCODING=utf-8
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: p@ssw0rd
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JAVA_TOOL_OPTIONS: "-Dfile.encoding=UTF-8"
+      PYTHONIOENCODING: utf-8
     volumes:
       - ./phpmyadmin/sessions:/sessions
     depends_on:
@@ -99,17 +99,16 @@ services:
     image: bde2020/hadoop-namenode:2.0.0-hadoop2.7.4-java8
     container_name: namenode
     environment:
-      - CLUSTER_NAME=dev
-      - CORE_CONF_fs_defaultFS=hdfs://namenode:8020
-      - HDFS_CONF_dfs_replication=2
-      - HDFS_CONF_dfs_permissions_enabled=false
-      - LANG=C.UTF-8
-      - LC_ALL=C.UTF-8
-      - JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8"
-      - PYTHONIOENCODING=utf-8
+      CLUSTER_NAME: dev
+      CORE_CONF_fs_defaultFS: hdfs://namenode:8020
+      HDFS_CONF_dfs_replication: 2
+      HDFS_CONF_dfs_permissions_enabled: false
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JAVA_TOOL_OPTIONS: "-Dfile.encoding=UTF-8"
+      PYTHONIOENCODING: utf-8
     ports:
-      - "50070:50070"   # UI
-      - "8020:8020"   # HDFS
+      - "127.0.0.1:15070:50070"
     healthcheck:
       test: ["CMD-SHELL", "hdfs dfs -ls / >/dev/null 2>&1 || exit 1"]
       interval: 10s
@@ -118,24 +117,18 @@ services:
     volumes:
       - namenode:/hadoop/dfs/name
       - ./hadoop/conf:/etc/hadoop/conf
-    # command: >
-    #   bash -c "
-    #   /entrypoint.sh &&
-    #   sleep 20 &&
-    #   hdfs dfsadmin -safemode leave
-    #   "
     networks:
       - pyspark_net
 
   x-datanode-common: &datanode-common
     image: bde2020/hadoop-datanode:2.0.0-hadoop2.7.4-java8
     environment:
-      - CORE_CONF_fs_defaultFS=hdfs://namenode:8020
-      - SERVICE_PRECONDITION=namenode:8020
-      - LANG=C.UTF-8
-      - LC_ALL=C.UTF-8
-      - JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8"
-      - PYTHONIOENCODING=utf-8
+      CORE_CONF_fs_defaultFS: hdfs://namenode:8020
+      SERVICE_PRECONDITION: namenode:8020
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JAVA_TOOL_OPTIONS: "-Dfile.encoding=UTF-8"
+      PYTHONIOENCODING: utf-8
     volumes:
       - ./hadoop/conf:/etc/hadoop/conf
     depends_on:
@@ -153,7 +146,6 @@ services:
   datanode2:
     <<: *datanode-common
     container_name: datanode2
-    profiles: ["full"]
     volumes:
       - datanode2:/hadoop/dfs/data
 
@@ -166,10 +158,10 @@ services:
       - ./hive-common/conf:/etc/hive/conf
       - ./hadoop/conf:/etc/hadoop/conf
     environment:
-      - LANG=C.UTF-8
-      - LC_ALL=C.UTF-8
-      - JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8"
-      - PYTHONIOENCODING=utf-8
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JAVA_TOOL_OPTIONS: "-Dfile.encoding=UTF-8"
+      PYTHONIOENCODING: utf-8
     depends_on:
       mysql:
         condition: service_started
@@ -197,17 +189,15 @@ services:
         condition: service_started
       namenode:
         condition: service_healthy
-      # datanode1:
-      #   condition: service_started
-      # datanode2:
-      #   condition: service_started
+      datanode1:
+        condition: service_started
+      datanode2:
+        condition: service_started
     volumes:
       - ./workspace:/workspace
       - ./hadoop/conf:/etc/hadoop/conf
       - ./hive-common/conf:/etc/hive/conf:ro
       - ./hive-metastore/logs:/opt/hive/logs
-    ports:
-      - "9083:9083"
     environment:
       - HADOOP_HOME=/opt/hadoop
       - HADOOP_CONF_DIR=/etc/hadoop/conf
@@ -233,22 +223,22 @@ services:
         condition: service_healthy
       namenode:
         condition: service_healthy
-      # datanode1:
-      #   condition: service_started
-      # datanode2:
-      #   condition: service_started
+      datanode1:
+        condition: service_started
+      datanode2:
+        condition: service_started
     ports:
-      - "10000:10000"
+      - "127.0.0.1:10000:10000"
     volumes:
       - ./workspace:/workspace
       - ./hadoop/conf:/etc/hadoop/conf
       - ./hive-common/conf:/etc/hive/conf:ro
       - ./hive-server2/logs:/opt/hive/logs
     environment:
-      - LANG=C.UTF-8
-      - LC_ALL=C.UTF-8
-      - JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8"
-      - PYTHONIOENCODING=utf-8
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JAVA_TOOL_OPTIONS: "-Dfile.encoding=UTF-8"
+      PYTHONIOENCODING: utf-8
     networks:
       - pyspark_net
 
@@ -278,8 +268,7 @@ services:
       - JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8"
       - PYTHONIOENCODING=utf-8
     ports:
-      - "8080:8080"   # Spark UI
-      - "7077:7077"   # Spark master
+      - "127.0.0.1:18081:8080"
     healthcheck:
       test: ["CMD-SHELL", "nc -z localhost 7077 || exit 0"]
       interval: 10s
@@ -308,18 +297,17 @@ services:
       SPARK_WORKER_MEMORY: 1G
       SPARK_WORKER_CORES: 1
     ports:
-      - "8081:8081"
+      - "127.0.0.1:18082:8081"
 
   spark-worker2:
     <<: *spark-worker-common
     container_name: spark-worker2
-    profiles: ["full"]
     environment:
       <<: *spark-worker-env
       SPARK_WORKER_MEMORY: 1G
       SPARK_WORKER_CORES: 1
     ports:
-      - "8082:8081"
+      - "127.0.0.1:18083:8081"
 
   zookeeper:
     container_name: zookeeper
@@ -327,18 +315,16 @@ services:
       context: .
       dockerfile: ./zookeeper/Dockerfile
     environment:
-      - ALLOW_ANONYMOUS_LOGIN=yes
-      - LANG=C.UTF-8
-      - LC_ALL=C.UTF-8
-      - JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8"
-      - PYTHONIOENCODING=utf-8
+      ALLOW_ANONYMOUS_LOGIN: yes
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JAVA_TOOL_OPTIONS: "-Dfile.encoding=UTF-8"
+      PYTHONIOENCODING: utf-8
     healthcheck:
       test: ["CMD-SHELL", "nc -z localhost 2181"]
       interval: 10s
       timeout: 5s
       retries: 10
-    ports:
-      - "2181:2181"
     networks:
       - pyspark_net
 
@@ -348,14 +334,14 @@ services:
       context: .
       dockerfile: ./kafka/Dockerfile
     environment:
-      - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper:2181
-      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092
-      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092
-      - ALLOW_PLAINTEXT_LISTENER=yes
-      - LANG=C.UTF-8
-      - LC_ALL=C.UTF-8
-      - JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8"
-      - PYTHONIOENCODING=utf-8
+      KAFKA_CFG_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092
+      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      ALLOW_PLAINTEXT_LISTENER: yes
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JAVA_TOOL_OPTIONS: "-Dfile.encoding=UTF-8"
+      PYTHONIOENCODING: utf-8
     depends_on:
       zookeeper:
         condition: service_healthy
@@ -403,18 +389,18 @@ services:
       context: .
       dockerfile: ./jupyter/Dockerfile
     ports:
-      - "18888:8888"
+      - "127.0.0.1:18888:8888"
     environment:
-      - SPARK_MASTER_URL=spark://spark-master:7077
-      - HADOOP_HOME=/opt/hadoop
-      - HADOOP_CONF_DIR=/etc/hadoop/conf
-      - PYSPARK_PYTHON=python3
-      - JUPYTER_ENABLE_LAB=yes
-      - SPARK_CONF_DIR=/etc/spark/conf
-      - LANG=C.UTF-8
-      - LC_ALL=C.UTF-8
-      - JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8"
-      - PYTHONIOENCODING=utf-8
+      SPARK_MASTER_URL: spark://spark-master:7077
+      HADOOP_HOME: /opt/hadoop
+      HADOOP_CONF_DIR: /etc/hadoop/conf
+      PYSPARK_PYTHON: python3
+      JUPYTER_ENABLE_LAB: yes
+      SPARK_CONF_DIR: /etc/spark/conf
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JAVA_TOOL_OPTIONS: "-Dfile.encoding=UTF-8"
+      PYTHONIOENCODING: utf-8
     volumes:
       - ./workspace:/workspace
       - ./hadoop/conf:/etc/hadoop/conf
@@ -442,14 +428,14 @@ services:
       context: .
       dockerfile: ./superset/Dockerfile
     ports:
-      - "8088:8088"
+      - "127.0.0.1:18088:8088"
     environment:
-      - SUPERSET_DATABASE_URI=mysql+pymysql://hive:hive@mysql:3306/superset
-      - REDIS_URL=redis://redis:6379/0
-      - LANG=C.UTF-8
-      - LC_ALL=C.UTF-8
-      - JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8"
-      - PYTHONIOENCODING=utf-8
+      SUPERSET_DATABASE_URI: mysql+pymysql://hive:hive@mysql:3306/superset
+      REDIS_URL: redis://redis:6379/0
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JAVA_TOOL_OPTIONS: "-Dfile.encoding=UTF-8"
+      PYTHONIOENCODING: utf-8
     volumes:
       - superset_data:/app/superset_home
       - ./superset/init/superset_init.sh:/opt/superset_init.sh
@@ -468,10 +454,10 @@ services:
     image: redis:7.0
     container_name: redis
     environment:
-      - LANG=C.UTF-8
-      - LC_ALL=C.UTF-8
-      - JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8"
-      - PYTHONIOENCODING=utf-8
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      JAVA_TOOL_OPTIONS: "-Dfile.encoding=UTF-8"
+      PYTHONIOENCODING: utf-8
     networks:
       - pyspark_net
 
@@ -482,7 +468,7 @@ services:
       context: ./node-app
       dockerfile: Dockerfile
     ports:
-      - "13000:3000"
+      - "127.0.0.1:13000:3000"
     volumes:
       - ./node-app:/app
       - /app/node_modules
@@ -526,7 +512,7 @@ services:
       - ./spark/conf:/etc/spark/conf
       - ./hadoop/conf:/etc/hadoop/conf
     ports:
-      - "18080:18080"
+      - "127.0.0.1:18084:18080"
     command: >
       bash -c "
       /opt/spark/sbin/start-history-server.sh &&
