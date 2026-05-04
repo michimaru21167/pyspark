@@ -81,7 +81,6 @@ workspace/.ipynb_checkpoints/
 # workspace/**/*.parquet
 # workspace/**/*.orc
 # workspace/**/*.csv.tmp
-workspace/notebooks/
 
 ########################################
 # document
