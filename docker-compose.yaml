@@ -311,6 +311,7 @@ services:
 
   zookeeper:
     container_name: zookeeper
+    profiles: ["stream"] 
     build:
       context: .
       dockerfile: ./zookeeper/Dockerfile
@@ -330,6 +331,7 @@ services:
 
   kafka:
     container_name: kafka
+    profiles: ["stream"] 
     build:
       context: .
       dockerfile: ./kafka/Dockerfile
@@ -390,6 +392,7 @@ services:
       dockerfile: ./jupyter/Dockerfile
     ports:
       - "127.0.0.1:18888:8888"
+      - "127.0.0.1:14040:4040"
     environment:
       SPARK_MASTER_URL: spark://spark-master:7077
       PYSPARK_SUBMIT_ARGS: "--master spark://spark-master:7077 pyspark-shell"
@@ -454,6 +457,7 @@ services:
   redis:
     image: redis:7.0
     container_name: redis
+    profiles: ["bi"]
     environment:
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
@@ -496,13 +500,15 @@ services:
 
   spark-history-server:
     container_name: spark-history
+    profiles: ["monitoring"]
     build:
       context: .
       dockerfile: ./spark/Dockerfile
       args:
         REQUIREMENTS: none
     depends_on:
-      - namenode
+      namenode:
+        condition: service_healthy
     environment:
       - SPARK_HISTORY_OPTS="-Dspark.history.fs.logDirectory=hdfs://namenode:8020/spark-events"
       - LANG=C.UTF-8
@@ -512,6 +518,7 @@ services:
     volumes:
       - ./spark/conf:/etc/spark/conf
       - ./hadoop/conf:/etc/hadoop/conf
+      - ./hadoop/share:/opt/hadoop/share
     ports:
       - "127.0.0.1:18084:18080"
     command: >
